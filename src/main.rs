@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use stereokit_rust::material::Material;
 use stereokit_rust::shader::Shader;
-use stereokit_rust::sk::{sk_quit, AppMode, DepthMode, OriginMode, QuitReason, SkSettings};
+use stereokit_rust::sk::{sk_quit, AppMode, DepthMode, DisplayBlend, OriginMode, QuitReason, SkSettings};
 use stereokit_rust::system::{LogLevel, Renderer};
 use stereokit_rust::tex::{SHCubemap, Tex, TexFormat, TexType};
 use stereokit_rust::ui::Ui;
@@ -42,6 +42,10 @@ struct CliArgs {
 	/// Force flatscreen mode and use the mouse pointer as a 3D pointer
 	#[clap(short, long, action)]
 	flatscreen: bool,
+
+	/// Enable passthrough/AR mode to see the real world through the headset cameras
+	#[clap(short, long, action)]
+	passthrough: bool,
 
 	/// If monado insists on emulating them, set this flag...we want the raw input
 	#[clap(long)]
@@ -179,6 +183,11 @@ fn stereokit_loop(
 		} else {
 			AppMode::XR
 		})
+		.blend_preference(if args.passthrough {
+			DisplayBlend::Blend
+		} else {
+			DisplayBlend::None
+		})
 		.depth_mode(DepthMode::D32)
 		.log_filter(match EnvFilter::from_default_env().max_level_hint() {
 			Some(LevelFilter::ERROR) => LogLevel::Error,
@@ -203,7 +212,12 @@ fn stereokit_loop(
 
 	// Skytex/light stuff
 	{
-		if let Some(sky) = project_dirs
+		if args.passthrough {
+			// Disable sky rendering for passthrough mode so we can see the real world
+			Renderer::enable_sky(false);
+			// Set clear color to transparent for passthrough
+			Renderer::clear_color(Color128::new(0.0, 0.0, 0.0, 0.0));
+		} else if let Some(sky) = project_dirs
 			.as_ref()
 			.map(|dirs| dirs.config_dir().join("skytex.hdr"))
 			.filter(|f| f.exists())
