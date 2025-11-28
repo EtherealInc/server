@@ -54,6 +54,10 @@ struct CliArgs {
 	#[clap(long)]
 	disable_hands: bool,
 
+	/// Make hand visuals transparent for passthrough (lets real hands show through)
+	#[clap(long, action)]
+	transparent_hands: bool,
+
 	/// Run Stardust XR as an overlay with given priority
 	#[clap(id = "PRIORITY", short = 'o', long = "overlay", action)]
 	overlay_priority: Option<u32>,
@@ -247,6 +251,7 @@ fn stereokit_loop(
 		&sk,
 		args.disable_controllers,
 		args.disable_hands,
+		args.transparent_hands,
 	);
 
 	let mut last_frame_delta = Duration::ZERO;

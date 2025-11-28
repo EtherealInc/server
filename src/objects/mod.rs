@@ -48,6 +48,7 @@ pub struct ServerObjects {
 	inputs: Inputs,
 	disable_controllers: bool,
 	disable_hands: bool,
+	transparent_hands: bool,
 }
 impl ServerObjects {
 	pub fn new(
@@ -55,6 +56,7 @@ impl ServerObjects {
 		sk: &Sk,
 		disable_controllers: bool,
 		disable_hands: bool,
+		transparent_hands: bool,
 	) -> ServerObjects {
 		let hmd = SpatialRef::create(&connection, "/org/stardustxr/HMD");
 
@@ -91,8 +93,8 @@ impl ServerObjects {
 			Inputs::XR {
 				controller_left: SkController::new(&connection, Handed::Left).unwrap(),
 				controller_right: SkController::new(&connection, Handed::Right).unwrap(),
-				hand_left: SkHand::new(&connection, Handed::Left).unwrap(),
-				hand_right: SkHand::new(&connection, Handed::Right).unwrap(),
+				hand_left: SkHand::new(&connection, Handed::Left, transparent_hands).unwrap(),
+				hand_right: SkHand::new(&connection, Handed::Right, transparent_hands).unwrap(),
 				eye_pointer: Device::has_eye_gaze()
 					.then(EyePointer::new)
 					.transpose()
@@ -109,6 +111,7 @@ impl ServerObjects {
 			inputs,
 			disable_controllers,
 			disable_hands,
+			transparent_hands,
 		}
 	}
 
@@ -144,8 +147,8 @@ impl ServerObjects {
 			// }
 			if Input::key(Key::F8).is_just_inactive() {
 				self.inputs = Inputs::Hands {
-					left: SkHand::new(&self.connection, Handed::Left).unwrap(),
-					right: SkHand::new(&self.connection, Handed::Right).unwrap(),
+					left: SkHand::new(&self.connection, Handed::Left, self.transparent_hands).unwrap(),
+					right: SkHand::new(&self.connection, Handed::Right, self.transparent_hands).unwrap(),
 				};
 			}
 		}
